@@ -1,0 +1,26 @@
+# Claude Code
+.claude
+
+# Plan files
+PLAN.md
+
+# OS files
+.DS_Store
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+
+# Hedera state (contains token/topic IDs specific to your account)
+.hedera-state.json
+
+# Encryption keys
+.zama-keys

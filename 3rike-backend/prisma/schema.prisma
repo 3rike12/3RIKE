@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                     String    @id @default(uuid())
+  firstName              String
+  lastName               String
+  email                  String?   @unique
+  phone                  String    @unique
+  passwordHash           String
+  pinHash                String
+  emailVerified          Boolean   @default(false)
+  emailVerificationToken String?
+  hederaAccountId        String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  tokenBalance  TokenBalance?
+  walletBalance WalletBalance?
+  transactions  Transaction[]
+  investments   Investment[]
+  loans         Loan[]
+  savingsGoals  SavingsGoal[]
+}
+
+model TokenBalance {
+  id      String @id @default(uuid())
+  userId  String @unique
+  balance Float  @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WalletBalance {
+  id     String @id @default(uuid())
+  userId String @unique
+  hbar   Float  @default(0)
+  usdc   Float  @default(0)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Transaction {
+  id              String   @id @default(uuid())
+  userId          String
+  type            String   // 'deposit' | 'investment' | 'loan_fee' | 'withdrawal' | 'savings'
+  amount          Float
+  encryptedAmount String?  // Zama TFHE FHE-encrypted amount (base64)
+  direction       String   // 'credit' | 'debit'
+  txId            String?  // Hedera transaction ID if applicable
+  memo            String?
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Investment {
+  id                    String   @id @default(uuid())
+  userId                String
+  type                  String   // 'fleet' | 'share'
+  quantity              Int
+  totalPrice            Float
+  tokensMinted          Float
+  txId                  String
+  topicSequenceNumber   Int      @default(0)
+  createdAt             DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Loan {
+  id                    String   @id @default(uuid())
+  userId                String
+  amount                Float
+  duration              Int
+  interest              Float
+  processingFee         Float    @default(0)
+  totalPayback          Float
+  currencySymbol        String   @default("$")
+  dueDate               String   @default("")
+  status                String   @default("pending") // 'pending' | 'approved' | 'repaid'
+  txId                  String
+  topicSequenceNumber   Int      @default(0)
+  createdAt             DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SavingsGoal {
+  id                    String   @id @default(uuid())
+  userId                String
+  reason                String
+  targetAmount          Float
+  saveAmount            Float    @default(0)
+  frequency             String   @default("")
+  preferredDay          String   @default("")
+  savingsMode           String   // 'automatic' | 'manual'
+  startDate             String   @default("")
+  endDate               String   @default("")
+  txId                  String
+  topicSequenceNumber   Int      @default(0)
+  createdAt             DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

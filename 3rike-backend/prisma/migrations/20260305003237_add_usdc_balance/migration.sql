@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "WalletBalance" ADD COLUMN     "usdc" DOUBLE PRECISION NOT NULL DEFAULT 0;
