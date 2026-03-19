@@ -75,8 +75,8 @@ router.get('/stats', async (req: AuthRequest, res: Response) => {
   const userId = req.userId!;
 
   const investments = await prisma.investment.findMany({ where: { userId } });
-  const fleetInvestments = investments.filter(i => i.type === 'fleet');
-  const shareInvestments = investments.filter(i => i.type === 'share');
+  const fleetInvestments = investments.filter((i: { type: string }) => i.type === 'fleet');
+  const shareInvestments = investments.filter((i: { type: string }) => i.type === 'share');
 
   const tokenBalance = await getBalance(userId);
 
@@ -84,12 +84,12 @@ router.get('/stats', async (req: AuthRequest, res: Response) => {
     success: true,
     data: {
       fleets: {
-        owned: fleetInvestments.reduce((sum, i) => sum + i.quantity, 0),
+        owned: fleetInvestments.reduce((sum: number, i: { quantity: number }) => sum + i.quantity, 0),
         active: fleetInvestments.length,
         completed: 0,
       },
       shares: {
-        owned: shareInvestments.reduce((sum, i) => sum + i.quantity, 0),
+        owned: shareInvestments.reduce((sum: number, i: { quantity: number }) => sum + i.quantity, 0),
         active: shareInvestments.length,
         completed: 0,
       },
