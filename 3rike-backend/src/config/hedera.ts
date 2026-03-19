@@ -35,7 +35,11 @@ function loadState(): HederaState | null {
 }
 
 function saveState() {
-  fs.writeFileSync(STATE_FILE, JSON.stringify(hederaState, null, 2));
+  try {
+    fs.writeFileSync(STATE_FILE, JSON.stringify(hederaState, null, 2));
+  } catch (err) {
+    console.warn('[Hedera] Could not save state file (read-only filesystem?):', err);
+  }
 }
 
 export async function initHedera() {

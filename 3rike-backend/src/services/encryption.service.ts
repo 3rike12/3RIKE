@@ -24,8 +24,12 @@ let initialized = false;
 export async function initEncryption(): Promise<void> {
   if (initialized) return;
 
-  if (!fs.existsSync(KEYS_DIR)) {
-    fs.mkdirSync(KEYS_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(KEYS_DIR)) {
+      fs.mkdirSync(KEYS_DIR, { recursive: true });
+    }
+  } catch {
+    console.warn('[Zama] Cannot create keys directory (read-only filesystem?). Generating keys in memory only.');
   }
 
   if (fs.existsSync(CLIENT_KEY_PATH) && fs.existsSync(PUBLIC_KEY_PATH)) {
@@ -40,10 +44,14 @@ export async function initEncryption(): Promise<void> {
     clientKey = TfheClientKey.generate(config);
     publicKey = TfheCompactPublicKey.new(clientKey);
 
-    // Persist keys to disk
-    fs.writeFileSync(CLIENT_KEY_PATH, Buffer.from(clientKey.serialize()));
-    fs.writeFileSync(PUBLIC_KEY_PATH, Buffer.from(publicKey.serialize()));
-    console.log('[Zama] Keys generated and saved.');
+    // Persist keys to disk (best-effort)
+    try {
+      fs.writeFileSync(CLIENT_KEY_PATH, Buffer.from(clientKey.serialize()));
+      fs.writeFileSync(PUBLIC_KEY_PATH, Buffer.from(publicKey.serialize()));
+      console.log('[Zama] Keys generated and saved.');
+    } catch {
+      console.warn('[Zama] Keys generated in memory but could not be saved to disk.');
+    }
   }
 
   initialized = true;

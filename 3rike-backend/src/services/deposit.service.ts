@@ -4,7 +4,10 @@ import { encryptAmount, isEncryptionReady } from './encryption.service.js';
 
 const OPERATOR_ACCOUNT_ID = process.env.HEDERA_ACCOUNT_ID || '';
 const USDC_TOKEN_ID = process.env.HEDERA_USDC_TOKEN_ID || '0.0.456858';
-const MIRROR_NODE_BASE = 'https://testnet.mirrornode.hedera.com/api/v1';
+const HEDERA_NETWORK = process.env.HEDERA_NETWORK || 'testnet';
+const MIRROR_NODE_BASE = HEDERA_NETWORK === 'mainnet'
+  ? 'https://mainnet.mirrornode.hedera.com/api/v1'
+  : 'https://testnet.mirrornode.hedera.com/api/v1';
 const POLL_INTERVAL = 30_000; // 30 seconds
 
 let lastTimestamp: string | null = null;
