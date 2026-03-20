@@ -4,9 +4,8 @@ import {
   Hbar,
   AccountId,
 } from '@hashgraph/sdk';
-import { getClient, getOperatorId, getOperatorKey, isMockMode } from '../config/hedera.js';
+import { getClient, getOperatorKey } from '../config/hedera.js';
 import { prisma } from '../lib/prisma.js';
-import { v4 as uuid } from 'uuid';
 
 const USDC_TOKEN_ID = process.env.HEDERA_USDC_TOKEN_ID || '0.0.456858';
 
@@ -15,16 +14,6 @@ const USDC_TOKEN_ID = process.env.HEDERA_USDC_TOKEN_ID || '0.0.456858';
  * Auto-associates USDC token to the new account.
  */
 export async function createHederaAccount(userId: string): Promise<string> {
-  if (isMockMode()) {
-    const mockAccountId = `0.0.mock-${uuid().slice(0, 8)}`;
-    await prisma.user.update({
-      where: { id: userId },
-      data: { hederaAccountId: mockAccountId },
-    });
-    console.log(`[Wallet] Mock account created for user ${userId}: ${mockAccountId}`);
-    return mockAccountId;
-  }
-
   const client = getClient();
   const operatorKey = getOperatorKey();
 

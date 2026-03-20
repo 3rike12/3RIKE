@@ -2,8 +2,7 @@ import {
   TopicMessageSubmitTransaction,
   TopicId,
 } from '@hashgraph/sdk';
-import { getClient, getHederaState, isMockMode } from '../config/hedera.js';
-import { v4 as uuid } from 'uuid';
+import { getClient, getHederaState } from '../config/hedera.js';
 
 export async function logMessage(
   topicKey: 'loanTopicId' | 'investmentTopicId' | 'savingsTopicId',
@@ -14,11 +13,6 @@ export async function logMessage(
 
   if (!topicIdStr) {
     throw new Error(`Topic ${topicKey} not initialized`);
-  }
-
-  if (isMockMode()) {
-    const seq = Math.floor(Math.random() * 10000);
-    return { txId: `mock-tx-${uuid().slice(0, 8)}`, sequenceNumber: seq };
   }
 
   const client = getClient();

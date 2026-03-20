@@ -5,8 +5,7 @@ import {
   Hbar,
   TokenId,
 } from '@hashgraph/sdk';
-import { getClient, getOperatorId, isMockMode } from '../config/hedera.js';
-import { v4 as uuid } from 'uuid';
+import { getClient, getOperatorId } from '../config/hedera.js';
 
 const USDC_TOKEN_ID = process.env.HEDERA_USDC_TOKEN_ID || '0.0.456858';
 
@@ -14,10 +13,6 @@ export async function transferHbar(
   toAccountId: string,
   amount: number
 ): Promise<{ txId: string; amount: number }> {
-  if (isMockMode()) {
-    return { txId: `mock-tx-${uuid().slice(0, 8)}`, amount };
-  }
-
   const client = getClient();
   const operatorId = getOperatorId();
   const recipientId = AccountId.fromString(toAccountId);
@@ -41,10 +36,6 @@ export async function transferUSDC(
   toAccountId: string,
   amount: number
 ): Promise<{ txId: string; amount: number }> {
-  if (isMockMode()) {
-    return { txId: `mock-usdc-tx-${uuid().slice(0, 8)}`, amount };
-  }
-
   const client = getClient();
   const operatorId = getOperatorId();
   const recipientId = AccountId.fromString(toAccountId);
@@ -65,10 +56,6 @@ export async function transferUSDC(
 }
 
 export async function getBalance(): Promise<{ hbar: number }> {
-  if (isMockMode()) {
-    return { hbar: 1000.0 };
-  }
-
   const client = getClient();
   const operatorId = getOperatorId();
 

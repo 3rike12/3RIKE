@@ -2,9 +2,8 @@ import {
   TokenMintTransaction,
   TokenId,
 } from '@hashgraph/sdk';
-import { getClient, getHederaState, getOperatorKey, isMockMode } from '../config/hedera.js';
+import { getClient, getHederaState, getOperatorKey } from '../config/hedera.js';
 import { prisma } from '../lib/prisma.js';
-import { v4 as uuid } from 'uuid';
 
 export async function mintAndRecord(
   userId: string,
@@ -17,26 +16,20 @@ export async function mintAndRecord(
   // Amount is in smallest denomination (2 decimals), so multiply by 100
   const mintAmount = tokensMinted * 100;
 
-  let txId: string;
+  const client = getClient();
+  const state = getHederaState();
+  const tokenId = TokenId.fromString(state.tokenId!);
 
-  if (isMockMode()) {
-    txId = `mock-tx-${uuid().slice(0, 8)}`;
-  } else {
-    const client = getClient();
-    const state = getHederaState();
-    const tokenId = TokenId.fromString(state.tokenId!);
+  const mintTx = await new TokenMintTransaction()
+    .setTokenId(tokenId)
+    .setAmount(mintAmount)
+    .freezeWith(client)
+    .sign(getOperatorKey());
 
-    const mintTx = await new TokenMintTransaction()
-      .setTokenId(tokenId)
-      .setAmount(mintAmount)
-      .freezeWith(client)
-      .sign(getOperatorKey());
-
-    const mintResponse = await mintTx.execute(client);
-    const receipt = await mintResponse.getReceipt(client);
-    txId = mintResponse.transactionId.toString();
-    console.log(`[Token] Minted ${tokensMinted} 3RFT tokens. Status: ${receipt.status}`);
-  }
+  const mintResponse = await mintTx.execute(client);
+  const receipt = await mintResponse.getReceipt(client);
+  const txId = mintResponse.transactionId.toString();
+  console.log(`[Token] Minted ${tokensMinted} 3RFT tokens. Status: ${receipt.status}`);
 
   const investment = await prisma.investment.create({
     data: {

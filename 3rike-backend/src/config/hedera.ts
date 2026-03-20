@@ -24,6 +24,18 @@ let hederaState: HederaState = {
 };
 
 function loadState(): HederaState | null {
+  // First try environment variables (for deployed environments without filesystem)
+  if (process.env.HEDERA_TOKEN_ID && process.env.HEDERA_LOAN_TOPIC_ID) {
+    console.log('[Hedera] Loading state from environment variables');
+    return {
+      tokenId: process.env.HEDERA_TOKEN_ID,
+      loanTopicId: process.env.HEDERA_LOAN_TOPIC_ID,
+      investmentTopicId: process.env.HEDERA_INVESTMENT_TOPIC_ID || null,
+      savingsTopicId: process.env.HEDERA_SAVINGS_TOPIC_ID || null,
+    };
+  }
+
+  // Fall back to state file
   try {
     if (fs.existsSync(STATE_FILE)) {
       return JSON.parse(fs.readFileSync(STATE_FILE, 'utf-8'));
@@ -47,16 +59,8 @@ export async function initHedera() {
   const privateKey = process.env.HEDERA_PRIVATE_KEY;
   const network = process.env.HEDERA_NETWORK || 'testnet';
 
-  if (!accountId || !privateKey || accountId === '0.0.XXXXX') {
-    console.warn('[Hedera] No valid credentials found. Running in MOCK mode.');
-    console.warn('[Hedera] Set HEDERA_ACCOUNT_ID and HEDERA_PRIVATE_KEY in .env for real transactions.');
-    hederaState = {
-      tokenId: 'mock-token-id',
-      loanTopicId: 'mock-loan-topic',
-      investmentTopicId: 'mock-investment-topic',
-      savingsTopicId: 'mock-savings-topic',
-    };
-    return;
+  if (!accountId || !privateKey) {
+    throw new Error('HEDERA_ACCOUNT_ID and HEDERA_PRIVATE_KEY are required');
   }
 
   operatorId = AccountId.fromString(accountId);
@@ -67,7 +71,7 @@ export async function initHedera() {
 
   console.log(`[Hedera] Connected to ${network} as ${accountId}`);
 
-  // Load existing state or create new resources
+  // Load existing state from env vars or state file
   const existingState = loadState();
   if (existingState?.tokenId && existingState?.loanTopicId) {
     hederaState = existingState;
@@ -121,8 +125,4 @@ export function getOperatorKey(): PrivateKey {
 
 export function getHederaState(): HederaState {
   return hederaState;
-}
-
-export function isMockMode(): boolean {
-  return !client;
 }

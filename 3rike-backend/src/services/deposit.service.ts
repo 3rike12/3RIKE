@@ -1,5 +1,4 @@
 import { prisma } from '../lib/prisma.js';
-import { isMockMode } from '../config/hedera.js';
 import { encryptAmount, isEncryptionReady } from './encryption.service.js';
 
 const OPERATOR_ACCOUNT_ID = process.env.HEDERA_ACCOUNT_ID || '';
@@ -30,8 +29,6 @@ interface MirrorResponse {
 }
 
 export async function checkForDeposits(): Promise<void> {
-  if (isMockMode()) return;
-
   try {
     let url = `${MIRROR_NODE_BASE}/transactions?account.id=${OPERATOR_ACCOUNT_ID}&type=credit&order=desc&limit=25&result=success`;
     if (lastTimestamp) {
@@ -133,8 +130,6 @@ interface MirrorTokenResponse {
 }
 
 export async function checkForUsdcDeposits(): Promise<void> {
-  if (isMockMode()) return;
-
   try {
     // Get all users with Hedera accounts
     const users = await prisma.user.findMany({
@@ -220,11 +215,6 @@ export async function checkForUsdcDeposits(): Promise<void> {
 let intervalId: ReturnType<typeof setInterval> | null = null;
 
 export function startDepositPolling(): void {
-  if (isMockMode()) {
-    console.log('[Deposit] Mock mode — skipping deposit polling');
-    return;
-  }
-
   console.log(`[Deposit] Starting deposit polling every ${POLL_INTERVAL / 1000}s for account ${OPERATOR_ACCOUNT_ID}`);
 
   // Run once immediately, then on interval

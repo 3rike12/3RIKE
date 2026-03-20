@@ -53,13 +53,15 @@ app.use('/api/ai', aiRoutes);
 app.use(errorHandler);
 
 async function start() {
-  await initHedera();
+  await initHedera().catch(err => {
+    console.error('[Hedera] Initialization failed (non-fatal):', err.message);
+  });
   await initEncryption().catch(err => {
     console.warn('[Zama] FHE encryption initialization failed (non-fatal):', err.message);
   });
-  app.listen(PORT, () => {
-    console.log(`[Server] Running on http://localhost:${PORT}`);
-    console.log(`[Server] Health: http://localhost:${PORT}/api/health`);
+  app.listen(Number(PORT), '0.0.0.0', () => {
+    console.log(`[Server] Running on port ${PORT}`);
+    console.log(`[Server] Health: /api/health`);
     startDepositPolling();
   });
 }
