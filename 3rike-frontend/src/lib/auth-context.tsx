@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { api } from './api';
 import { initWeb3Auth, disconnectWeb3Auth } from './web3auth';
 

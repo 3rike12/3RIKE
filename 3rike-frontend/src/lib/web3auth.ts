@@ -28,7 +28,7 @@ export async function initWeb3Auth(): Promise<Web3Auth> {
   web3auth = new Web3Auth({
     clientId: WEB3AUTH_CLIENT_ID,
     web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
-    privateKeyProvider,
+    privateKeyProvider: privateKeyProvider as any,
   });
 
   await web3auth.init();
@@ -51,7 +51,7 @@ export async function getAccounts(): Promise<string[]> {
     const accounts = await provider.request<never, string[]>({
       method: 'eth_accounts',
     });
-    return accounts || [];
+    return (accounts || []).filter((a): a is string => typeof a === 'string');
   } catch {
     return [];
   }
