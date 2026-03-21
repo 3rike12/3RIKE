@@ -17,7 +17,9 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
+  origin: process.env.FRONTEND_URL
+    ? [...process.env.FRONTEND_URL.split(',').map(o => o.trim()), 'http://localhost:5173']
+    : '*',
 }));
 app.use(express.json());
 
