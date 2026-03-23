@@ -111,22 +111,23 @@ export default function CreateAccountForm() {
         setLoading(true);
         setError(null);
         try {
+            const normalizedEmail = data.email ? data.email.trim().toLowerCase() : undefined;
             const result = await api.auth.register({
                 firstName: data.firstName,
                 lastName: data.lastName,
-                email: data.email || undefined,
+                email: normalizedEmail,
                 phone: data.phone,
                 password: data.password,
                 pin: data.pin,
             });
-            if (result.emailSent && data.email) {
+            if (result.emailSent && normalizedEmail) {
                 await supabase.auth.signInWithOtp({
-                    email: data.email,
+                    email: normalizedEmail,
                     options: {
                         emailRedirectTo: `${window.location.origin}/verify-email`,
                     },
                 });
-                navigate("/verify-email-sent", { state: { email: data.email } });
+                navigate("/verify-email-sent", { state: { email: normalizedEmail } });
             } else {
                 navigate("/login");
             }

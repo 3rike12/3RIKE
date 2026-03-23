@@ -19,11 +19,12 @@ router.post('/register', async (req: Request, res: Response) => {
     }
 
     // Check uniqueness
+    const emailToCheck = email ? email.trim().toLowerCase() : null;
     const existingUser = await prisma.user.findFirst({
       where: {
         OR: [
           { phone },
-          ...(email ? [{ email }] : []),
+          ...(emailToCheck ? [{ email: emailToCheck }] : []),
         ],
       },
     });
@@ -37,11 +38,13 @@ router.post('/register', async (req: Request, res: Response) => {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const pinHash = await bcrypt.hash(pin, SALT_ROUNDS);
 
+    const normalizedEmail = email ? email.trim().toLowerCase() : null;
+
     const user = await prisma.user.create({
       data: {
         firstName,
         lastName,
-        email: email || null,
+        email: normalizedEmail,
         phone,
         passwordHash,
         pinHash,
@@ -90,8 +93,10 @@ router.post('/verify-email', async (req: Request, res: Response) => {
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     const user = await prisma.user.findFirst({
-      where: { email },
+      where: { email: normalizedEmail },
     });
 
     if (!user) {
