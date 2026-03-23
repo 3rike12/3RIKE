@@ -27,6 +27,7 @@ model User {
   investments   Investment[]
   loans         Loan[]
   savingsGoals  SavingsGoal[]
+  notifications Notification[]
 }
 
 model TokenBalance {
@@ -88,6 +89,19 @@ model Loan {
   createdAt             DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("info")
+  category  String   @default("general")
+  amount    Float?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model SavingsGoal {

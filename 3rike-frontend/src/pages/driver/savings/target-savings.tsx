@@ -74,12 +74,12 @@ export default function SavingsTargetDashboard() {
                 {/* --- Scrollable Content --- */}
                 <div className="px-6 space-y-6 flex-1 overflow-y-auto pb-32">
 
-                    {/* Gray Placeholder Card */}
-                    <div className={`relative w-full h-80 rounded-4xl bg-[#F3F5F9] mb-6`}>
+                    {/* Savings Goals Image */}
+                    <div className="relative w-full h-80 rounded-4xl overflow-hidden mb-6">
                         <img
-                            src="/graybackground.svg"
-                            alt="image"
-                            className="absolute pt-5 top-0 left-1/2 -translate-x-1/2"
+                            src="/saving-goals.png"
+                            alt="Saving Goals"
+                            className="w-full h-full object-cover rounded-4xl"
                         />
                     </div>
 

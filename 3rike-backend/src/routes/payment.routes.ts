@@ -5,6 +5,7 @@ import { getHederaState } from '../config/hedera.js';
 import { prisma } from '../lib/prisma.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.js';
 import { encryptAmount, isEncryptionReady } from '../services/encryption.service.js';
+import { createNotification } from '../services/notification.service.js';
 
 const router = Router();
 
@@ -63,6 +64,16 @@ router.post('/withdraw', async (req: AuthRequest, res: Response) => {
         txId: result.txId,
       });
 
+      // Create notification
+      await createNotification(
+        userId,
+        'Withdrawal completed',
+        `Withdrawal of $${amount.toLocaleString()} USDC completed.`,
+        'success',
+        'withdrawal',
+        amount
+      );
+
       res.json({
         success: true,
         data: {
@@ -106,6 +117,16 @@ router.post('/withdraw', async (req: AuthRequest, res: Response) => {
         chain: chain || 'hedera',
         txId: result.txId,
       });
+
+      // Create notification
+      await createNotification(
+        userId,
+        'Withdrawal completed',
+        `Withdrawal of ${amount} HBAR completed.`,
+        'success',
+        'withdrawal',
+        amount
+      );
 
       res.json({
         success: true,

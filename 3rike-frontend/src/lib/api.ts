@@ -130,7 +130,6 @@ export const api = {
       amount: number;
       duration: number;
       interest: number;
-      processingFee: number;
       totalPayback: number;
       currencySymbol: string;
       dueDate: string;
@@ -202,6 +201,24 @@ export const api = {
         body: JSON.stringify({ message, history }),
       });
     },
+  },
+
+  notifications: {
+    list: (category?: string) =>
+      request<Array<{
+        id: string;
+        title: string;
+        message: string;
+        type: string;
+        category: string;
+        amount: number | null;
+        read: boolean;
+        createdAt: string;
+      }>>(`/notifications${category ? `?category=${category}` : ''}`),
+    markRead: (id: string) =>
+      request(`/notifications/${id}/read`, { method: 'PATCH' }),
+    markAllRead: () =>
+      request('/notifications/read-all', { method: 'PATCH' }),
   },
 
   health: () => request<{ status: string }>('/health'),

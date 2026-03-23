@@ -10,6 +10,7 @@ import loanRoutes from './routes/loan.routes.js';
 import savingsRoutes from './routes/savings.routes.js';
 import onrampRoutes from './routes/onramp.routes.js';
 import aiRoutes from './routes/ai.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 import { startDepositPolling } from './services/deposit.service.js';
 import { initEncryption, isEncryptionReady } from './services/encryption.service.js';
 
@@ -50,6 +51,7 @@ app.use('/api/loan', loanRoutes);
 app.use('/api/savings', savingsRoutes);
 app.use('/api/onramp', onrampRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Error handler
 app.use(errorHandler);

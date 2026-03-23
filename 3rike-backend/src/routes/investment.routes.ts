@@ -4,6 +4,7 @@ import { logMessage } from '../services/consensus.service.js';
 import { prisma } from '../lib/prisma.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.js';
 import { encryptAmount, isEncryptionReady } from '../services/encryption.service.js';
+import { createNotification } from '../services/notification.service.js';
 
 const router = Router();
 
@@ -58,6 +59,16 @@ router.post('/purchase', async (req: AuthRequest, res: Response) => {
       tokensMinted,
       txId,
     });
+
+    // Create notification
+    await createNotification(
+      userId,
+      'Investment purchased',
+      `${tokensMinted} tokens minted for your ${type} investment.`,
+      'success',
+      'investment',
+      totalPrice
+    );
 
     res.json({
       success: true,

@@ -4,13 +4,13 @@ import { Button } from "@/components/ui/button";
 
 const onboardingData = [
     {
-        image: "#",
+        image: "/3rike-savings.png",
         title: "Loans",
         description: "Grow your credit score and get loans up to GHS 16,000 with easy, flexible repayment.",
         color: "bg-[#BBE6C3]",
     },
     {
-        image: "#",
+        image: "/saving-goals.png",
         title: "Retail Investment",
         description: "Become a 3rike owner with just GHS 600 and start earning weekly.",
         color: "bg-[#7BCD8A]",
@@ -63,7 +63,7 @@ export default function SavingsOnboarding() {
                 <img
                     src={screenData.image}
                     alt="image"
-                    className="absolute bottom-0 left-1/2 -translate-x-1/2"
+                    className="absolute inset-0 w-full h-full object-cover rounded-4xl"
                 />
             </div>
 

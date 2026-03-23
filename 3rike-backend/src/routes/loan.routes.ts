@@ -3,6 +3,7 @@ import { logMessage } from '../services/consensus.service.js';
 import { prisma } from '../lib/prisma.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.js';
 import { encryptAmount, isEncryptionReady } from '../services/encryption.service.js';
+import { createNotification } from '../services/notification.service.js';
 
 const router = Router();
 
@@ -17,7 +18,6 @@ router.post('/request', async (req: AuthRequest, res: Response) => {
       amount,
       duration,
       interest,
-      processingFee,
       totalPayback,
       currencySymbol = '$',
       dueDate,
@@ -26,16 +26,6 @@ router.post('/request', async (req: AuthRequest, res: Response) => {
     if (!amount || !duration) {
       res.status(400).json({ success: false, error: 'Missing amount or duration' });
       return;
-    }
-
-    // Check USDC wallet balance for processing fee
-    const fee = processingFee || 0;
-    if (fee > 0) {
-      const wallet = await prisma.walletBalance.findUnique({ where: { userId } });
-      if (!wallet || wallet.usdc < fee) {
-        res.status(400).json({ success: false, error: 'Insufficient USDC balance for processing fee' });
-        return;
-      }
     }
 
     // Log to HCS first to get txId
@@ -54,35 +44,45 @@ router.post('/request', async (req: AuthRequest, res: Response) => {
         amount,
         duration,
         interest: interest || amount * 0.05,
-        processingFee: processingFee || 0,
+        processingFee: 0,
         totalPayback: totalPayback || amount * 1.05,
         currencySymbol,
         dueDate: dueDate || '',
-        status: 'pending',
+        status: 'approved',
         txId: hcsResult.txId,
         topicSequenceNumber: hcsResult.sequenceNumber,
       },
     });
 
-    // Deduct processing fee from USDC balance if applicable
-    if (fee > 0) {
-      await Promise.all([
-        prisma.walletBalance.update({
-          where: { userId },
-          data: { usdc: { decrement: fee } },
-        }),
-        prisma.transaction.create({
-          data: {
-            userId,
-            type: 'loan_fee',
-            amount: fee,
-            encryptedAmount: isEncryptionReady() ? encryptAmount(fee) : null,
-            direction: 'debit',
-            txId: hcsResult.txId,
-          },
-        }),
-      ]);
-    }
+    // Credit the loan amount to user's USDC wallet
+    await Promise.all([
+      prisma.walletBalance.upsert({
+        where: { userId },
+        update: { usdc: { increment: amount } },
+        create: { userId, usdc: amount, hbar: 0 },
+      }),
+      prisma.transaction.create({
+        data: {
+          userId,
+          type: 'loan',
+          amount,
+          encryptedAmount: isEncryptionReady() ? encryptAmount(amount) : null,
+          direction: 'credit',
+          txId: hcsResult.txId,
+          memo: 'Loan approved and credited',
+        },
+      }),
+    ]);
+
+    // Create notification
+    await createNotification(
+      userId,
+      'Loan approved!',
+      `${currencySymbol}${amount.toLocaleString()} has been credited to your wallet.`,
+      'success',
+      'loan',
+      amount
+    );
 
     res.json({
       success: true,

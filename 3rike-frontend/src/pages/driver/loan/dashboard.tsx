@@ -53,11 +53,9 @@ export default function LoanDashboard() {
 
     const principal = Number(amountValue) || 0;
     const interestRate = 0.05;
-    const processingFeeRate = 0.0015;
 
     const interest = principal * interestRate;
-    const processingFee = principal > 0 ? Math.ceil(principal * processingFeeRate) + 1 : 0;
-    const totalPayback = principal + interest + processingFee;
+    const totalPayback = principal + interest;
 
     const currencySymbol = changeCurrency ? "$" : "₵";
 
@@ -88,7 +86,6 @@ export default function LoanDashboard() {
                 amount: principal,
                 duration: Number(data.duration),
                 interest,
-                processingFee,
                 totalPayback,
                 currencySymbol,
                 dueDate: formattedDueDate,
@@ -98,7 +95,6 @@ export default function LoanDashboard() {
                 state: {
                     principal,
                     interest,
-                    processingFee,
                     totalPayback,
                     currencySymbol,
                     dueDate: formattedDueDate,
@@ -245,10 +241,6 @@ export default function LoanDashboard() {
                                     <div className="flex justify-between items-center text-sm">
                                         <span className="text-[#909090] italic font-light">Interest (5%)</span>
                                         <span className="font-medium text-gray-700">{currencySymbol} {interest.toLocaleString()}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-[#909090] italic font-light">Processing Fee</span>
-                                        <span className="font-medium text-gray-700">{currencySymbol} {processingFee.toLocaleString()}</span>
                                     </div>
                                 </div>
                                 <div className="h-px bg-gray-200 my-2" />

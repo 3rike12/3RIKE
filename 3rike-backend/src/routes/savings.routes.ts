@@ -2,6 +2,7 @@ import { Router, Response } from 'express';
 import { logMessage } from '../services/consensus.service.js';
 import { prisma } from '../lib/prisma.js';
 import { authMiddleware, AuthRequest } from '../middleware/auth.js';
+import { createNotification } from '../services/notification.service.js';
 
 const router = Router();
 
@@ -53,6 +54,16 @@ router.post('/create', async (req: AuthRequest, res: Response) => {
         topicSequenceNumber: hcsResult.sequenceNumber,
       },
     });
+
+    // Create notification
+    await createNotification(
+      userId,
+      'Savings goal created',
+      `Your savings goal "${reason}" for $${Number(targetAmount).toLocaleString()} has been created.`,
+      'success',
+      'savings',
+      Number(targetAmount)
+    );
 
     res.json({
       success: true,

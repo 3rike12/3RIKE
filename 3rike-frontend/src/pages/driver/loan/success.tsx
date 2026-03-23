@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 interface LoanState {
     principal: number;
     interest: number;
-    processingFee: number;
     totalPayback: number;
     currencySymbol: string;
     dueDate: string;
@@ -20,7 +19,6 @@ export default function LoanRequestSuccess() {
     const {
         principal = 0,
         interest = 0,
-        processingFee = 0,
         totalPayback = 0,
         currencySymbol = "$",
         dueDate = "N/A",
@@ -88,10 +86,6 @@ export default function LoanRequestSuccess() {
                         <div className="flex justify-between items-center text-sm">
                             <span className="text-[#909090] italic font-light">Interest (5%)</span>
                             <span className="font-medium text-gray-700">{currencySymbol} {interest.toLocaleString()}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-sm">
-                            <span className="text-[#909090] italic font-light">Processing Fee</span>
-                            <span className="font-medium text-gray-700">{currencySymbol} {processingFee.toLocaleString()}</span>
                         </div>
                     </div>
                     <div className="h-px bg-gray-200 my-2" />
