@@ -11,7 +11,7 @@ import savingsRoutes from './routes/savings.routes.js';
 import onrampRoutes from './routes/onramp.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import notificationRoutes from './routes/notification.routes.js';
-import { startDepositPolling } from './services/deposit.service.js';
+import { startDepositPolling, rescanUsdcDeposits } from './services/deposit.service.js';
 import { initEncryption, isEncryptionReady } from './services/encryption.service.js';
 
 const app = express();
@@ -41,6 +41,12 @@ app.get('/api/health', (_req, res) => {
       ready: isEncryptionReady(),
     },
   });
+});
+
+// Admin: rescan missed USDC deposits
+app.post('/api/admin/rescan-deposits', async (_req, res) => {
+  const result = await rescanUsdcDeposits();
+  res.json({ success: true, data: result });
 });
 
 // Routes

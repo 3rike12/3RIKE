@@ -232,3 +232,76 @@ export function stopDepositPolling(): void {
     intervalId = null;
   }
 }
+
+/**
+ * Force a full re-scan of all USDC deposits (ignores lastUsdcTimestamp).
+ * Call this to pick up deposits that were missed due to wrong token ID.
+ */
+export async function rescanUsdcDeposits(): Promise<{ credited: number }> {
+  let credited = 0;
+  try {
+    const users = await prisma.user.findMany({
+      where: { hederaAccountId: { not: null } },
+      select: { id: true, hederaAccountId: true },
+    });
+
+    for (const user of users) {
+      if (!user.hederaAccountId) continue;
+
+      try {
+        const url = `${MIRROR_NODE_BASE}/transactions?account.id=${user.hederaAccountId}&transactiontype=CRYPTOTRANSFER&order=desc&limit=100&result=success`;
+
+        const response = await fetch(url);
+        if (!response.ok) continue;
+
+        const data: MirrorTokenResponse = await response.json();
+        if (!data.transactions || data.transactions.length === 0) continue;
+
+        for (const tx of data.transactions) {
+          if (!tx.token_transfers) continue;
+
+          const usdcCredits = tx.token_transfers.filter(
+            (t) => t.token_id === USDC_TOKEN_ID && t.amount > 0 && t.account === user.hederaAccountId
+          );
+
+          for (const credit of usdcCredits) {
+            const usdcAmount = credit.amount / 1_000_000;
+            if (usdcAmount < 0.01) continue;
+
+            const existing = await prisma.transaction.findFirst({
+              where: { txId: tx.transaction_id, userId: user.id },
+            });
+            if (existing) continue;
+
+            await prisma.$transaction([
+              prisma.walletBalance.upsert({
+                where: { userId: user.id },
+                create: { userId: user.id, hbar: 0, usdc: usdcAmount },
+                update: { usdc: { increment: usdcAmount } },
+              }),
+              prisma.transaction.create({
+                data: {
+                  userId: user.id,
+                  type: 'deposit',
+                  amount: usdcAmount,
+                  encryptedAmount: isEncryptionReady() ? encryptAmount(usdcAmount) : null,
+                  direction: 'credit',
+                  txId: tx.transaction_id,
+                  memo: `USDC deposit to ${credit.account} (rescan)`,
+                },
+              }),
+            ]);
+
+            credited++;
+            console.log(`[USDC Rescan] Credited ${usdcAmount} USDC to user ${user.id} (tx: ${tx.transaction_id})`);
+          }
+        }
+      } catch (err) {
+        console.error(`[USDC Rescan] Error checking account ${user.hederaAccountId}:`, err);
+      }
+    }
+  } catch (err) {
+    console.error('[USDC Rescan] Error:', err);
+  }
+  return { credited };
+}
